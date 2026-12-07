@@ -105,10 +105,14 @@ public final class SoundCache {
             METADATA_LOCK.unlock();
         }
 
+        try {
+            Files.createDirectories(CACHE_FOLDER); // The metadata file lives inside the cache folder
+        } catch (IOException e) {
+            LOGGER.error("Failed to create cache folder", e);
+            return;
+        }
+
         try (FileOutputStream os = new FileOutputStream(CACHE_METADATA_LOCATION.toFile())) {
-            if (!Files.exists(CACHE_FOLDER)) {
-                Files.createDirectory(CACHE_FOLDER);
-            }
             IOUtils.write(GSON.toJson(CACHE_METADATA), os, StandardCharsets.UTF_8);
         } catch (Exception e) {
             LOGGER.error("Failed to write cache metadata", e);
@@ -232,8 +236,9 @@ public final class SoundCache {
             if (json.isJsonObject()) {
                 JsonObject object = json.getAsJsonObject();
                 long expiration = object.get("expiration").getAsLong();
-                boolean noCache = object.get("noCache").getAsBoolean();
-                boolean staleIfError = object.get("staleIfError").getAsBoolean();
+                // The serializer omits flags that are false, so either may be absent
+                boolean noCache = object.has("noCache") && object.get("noCache").getAsBoolean();
+                boolean staleIfError = object.has("staleIfError") && object.get("staleIfError").getAsBoolean();
                 return new CacheMetadata(expiration, noCache, staleIfError);
             }
             return new CacheMetadata(json.getAsLong(), false, false);

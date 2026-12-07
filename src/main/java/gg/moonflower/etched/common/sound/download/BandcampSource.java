@@ -1,5 +1,6 @@
 package gg.moonflower.etched.common.sound.download;
 
+import gg.moonflower.etched.api.util.HttpConnections;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
@@ -43,7 +44,7 @@ public class BandcampSource implements SoundDownloadSource {
 
         try {
             URL uRL = new URI(url).toURL();
-            httpURLConnection = (HttpURLConnection) uRL.openConnection(proxy);
+            httpURLConnection = HttpConnections.open(uRL, proxy);
             httpURLConnection.setInstanceFollowRedirects(true);
             Map<String, String> map = SoundDownloadSource.getDownloadHeaders();
 

@@ -1,5 +1,6 @@
 package gg.moonflower.etched.client;
 
+import gg.moonflower.etched.api.util.HttpConnections;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -142,10 +143,14 @@ public final class AlbumCoverCache {
 
     private static synchronized void writeMetadata() {
         LOGGER.debug("Writing cache metadata to file.");
+        try {
+            Files.createDirectories(CACHE_FOLDER); // The metadata file lives inside the cache folder
+        } catch (IOException e) {
+            LOGGER.error("Failed to create cache folder", e);
+            return;
+        }
+
         try (FileOutputStream os = new FileOutputStream(CACHE_METADATA_LOCATION.toFile())) {
-            if (!Files.exists(CACHE_FOLDER)) {
-                Files.createDirectory(CACHE_FOLDER);
-            }
             IOUtils.write(GSON.toJson(CACHE_METADATA), os, StandardCharsets.UTF_8);
         } catch (Exception e) {
             LOGGER.error("Failed to write cache metadata", e);
@@ -207,7 +212,7 @@ public final class AlbumCoverCache {
     }
 
     public static InputStream get(String url) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
+        HttpURLConnection connection = HttpConnections.open(new URL(url));
         connection.addRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.11 (KHTML, like Gecko) Chrome/23.0.1271.95 Safari/537.11");
         InputStream stream = connection.getInputStream();
 

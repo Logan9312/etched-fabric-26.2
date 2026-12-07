@@ -1,5 +1,6 @@
 package gg.moonflower.etched.common.menu;
 
+import gg.moonflower.etched.api.util.HttpConnections;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.ImmutableSet;
@@ -156,7 +157,7 @@ public class EtchingMenu extends AbstractContainerMenu implements UrlMenu {
 
     private static void checkStatus(String url) throws IOException, URISyntaxException {
         URL uri = new URI(url).toURL();
-        HttpURLConnection httpURLConnection = (HttpURLConnection) uri.openConnection(Proxy.NO_PROXY);
+        HttpURLConnection httpURLConnection = HttpConnections.open(uri, Proxy.NO_PROXY);
         if (!uri.getHost().equals("www.dropbox.com")) { // Hack for dropbox returning the wrong content type for head requests
             httpURLConnection.setRequestMethod("HEAD");
         }
@@ -172,6 +173,9 @@ public class EtchingMenu extends AbstractContainerMenu implements UrlMenu {
         }
 
         String contentType = httpURLConnection.getContentType();
+        if (contentType == null) {
+            throw new IOException("Missing Content-Type");
+        }
         if (!VALID_FORMATS.contains(CONTENT_TYPE_PATTERN.split(contentType.toLowerCase(Locale.ROOT))[0])) {
             throw new IOException("Unsupported Content-Type: " + contentType);
         }

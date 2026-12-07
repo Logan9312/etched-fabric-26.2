@@ -1,5 +1,6 @@
 package gg.moonflower.etched.api.sound.source;
 
+import gg.moonflower.etched.api.util.HttpConnections;
 import com.mojang.util.UndashedUuid;
 import gg.moonflower.etched.api.sound.download.SoundDownloadSource;
 import gg.moonflower.etched.api.util.AsyncInputStream;
@@ -64,7 +65,7 @@ public interface AudioSource {
             progressListener.progressStartRequest(Component.translatable("resourcepack.requesting"));
         }
         try {
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            HttpURLConnection connection = HttpConnections.open(url);
             getDownloadHeaders().forEach(connection::setRequestProperty);
 
             int response = connection.getResponseCode();
@@ -152,7 +153,7 @@ public interface AudioSource {
                     if (!type.isStream()) {
                         throw new IOException("The provided URL is a stream, but that is not supported");
                     }
-                    return () -> new AsyncInputStream(url::openStream, 8192, 8, Util.nonCriticalIoPool());
+                    return () -> new AsyncInputStream(() -> HttpConnections.openStream(url), 8192, 8, Util.nonCriticalIoPool());
                 }
             }
 

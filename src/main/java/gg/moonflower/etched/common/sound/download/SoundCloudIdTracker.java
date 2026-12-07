@@ -1,5 +1,6 @@
 package gg.moonflower.etched.common.sound.download;
 
+import gg.moonflower.etched.api.util.HttpConnections;
 import gg.moonflower.etched.api.sound.download.SoundDownloadSource;
 import net.minecraft.util.Util;
 import org.apache.commons.io.IOUtils;
@@ -45,7 +46,7 @@ public final class SoundCloudIdTracker {
 
         try {
             URL uRL = new URL("https://soundcloud.com");
-            httpURLConnection = (HttpURLConnection) uRL.openConnection(proxy);
+            httpURLConnection = HttpConnections.open(uRL, proxy);
             httpURLConnection.setInstanceFollowRedirects(true);
             Map<String, String> map = SoundDownloadSource.getDownloadHeaders();
 
@@ -72,7 +73,7 @@ public final class SoundCloudIdTracker {
 
     private static @Nullable String findIdFromScript(String url, Proxy proxy) {
         try {
-            HttpURLConnection httpURLConnection = (HttpURLConnection) new URL(url).openConnection(proxy);
+            HttpURLConnection httpURLConnection = HttpConnections.open(new URL(url), proxy);
             httpURLConnection.setInstanceFollowRedirects(true);
             Map<String, String> map = SoundDownloadSource.getDownloadHeaders();
 

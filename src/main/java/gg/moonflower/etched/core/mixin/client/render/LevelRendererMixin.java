@@ -14,16 +14,12 @@ import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LevelEventHandler.class)
 public abstract class LevelRendererMixin {
-
-    @Unique
-    private BlockPos etched$pos;
 
     @Shadow
     private ClientLevel level;
@@ -33,7 +29,7 @@ public abstract class LevelRendererMixin {
 
     @Inject(method = "playJukeboxSong", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;setNowPlaying(Lnet/minecraft/network/chat/Component;)V", shift = At.Shift.BEFORE))
     public void preNowPlaying(Holder<JukeboxSong> song, BlockPos pos, CallbackInfo ci) {
-        if (!this.level.getBlockState(this.etched$pos.above()).isAir() || !PlayableRecord.canShowMessage(this.etched$pos.getX() + 0.5, this.etched$pos.getY() + 0.5, this.etched$pos.getZ() + 0.5)) {
+        if (!this.level.getBlockState(pos.above()).isAir() || !PlayableRecord.canShowMessage(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5)) {
             GuiHook.setHidePlayingText(true);
         }
     }
@@ -43,13 +39,10 @@ public abstract class LevelRendererMixin {
         GuiHook.setHidePlayingText(false);
     }
 
-    @Inject(method = "playJukeboxSong", at = @At("HEAD"), remap = false)
-    public void playRecord(Holder<JukeboxSong> song, BlockPos pos, CallbackInfo ci) {
-        this.etched$pos = pos;
-    }
-
     @Inject(method = "playJukeboxSong", at = @At(value = "INVOKE", target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", shift = At.Shift.BEFORE), remap = false)
     public void modifySoundInstance(Holder<JukeboxSong> song, BlockPos pos, CallbackInfo ci, @Local LocalRef<SoundInstance> sound) {
-        sound.set(StopListeningSound.create(sound.get(), () -> this.notifyNearbyEntities(this.level, this.etched$pos, false)));
+        // Capture this call's position; a shared field would be overwritten by the next jukebox to start playing
+        BlockPos jukeboxPos = pos.immutable();
+        sound.set(StopListeningSound.create(sound.get(), () -> this.notifyNearbyEntities(this.level, jukeboxPos, false)));
     }
 }

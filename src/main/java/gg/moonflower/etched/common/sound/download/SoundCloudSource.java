@@ -1,5 +1,6 @@
 package gg.moonflower.etched.common.sound.download;
 
+import gg.moonflower.etched.api.util.HttpConnections;
 import com.google.gson.*;
 import gg.moonflower.etched.api.record.TrackData;
 import gg.moonflower.etched.api.sound.download.SoundDownloadSource;
@@ -45,7 +46,7 @@ public class SoundCloudSource implements SoundDownloadSource {
 
         try {
             URL uRL = requiresId ? appendUri(url, "client_id=" + SoundCloudIdTracker.fetch(proxy)) : new URI(url).toURL();
-            httpURLConnection = (HttpURLConnection) uRL.openConnection(proxy);
+            httpURLConnection = HttpConnections.open(uRL, proxy);
             httpURLConnection.setInstanceFollowRedirects(true);
             Map<String, String> map = SoundDownloadSource.getDownloadHeaders();
 
