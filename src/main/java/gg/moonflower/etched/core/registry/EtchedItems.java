@@ -20,7 +20,7 @@ public class EtchedItems {
     public static final DeferredItem<MusicLabelItem> MUSIC_LABEL = REGISTRY.register("music_label", () -> new MusicLabelItem(properties("music_label").component(EtchedComponents.MUSIC_LABEL.get(), MusicLabelComponent.DEFAULT)));
     public static final DeferredItem<Item> BLANK_MUSIC_DISC = REGISTRY.register("blank_music_disc", () -> new Item(properties("blank_music_disc")));
     public static final DeferredItem<Item> ETCHED_MUSIC_DISC = REGISTRY.register("etched_music_disc", () -> new Item(properties("etched_music_disc").component(EtchedComponents.DISC_APPEARANCE.get(), DiscAppearanceComponent.DEFAULT).stacksTo(1)));
-    public static final DeferredItem<MinecartJukeboxItem> JUKEBOX_MINECART = REGISTRY.register("jukebox_minecart", () -> new MinecartJukeboxItem(properties("jukebox_minecart").stacksTo(1)));
+    public static final DeferredItem<MinecartJukeboxItem> JUKEBOX_MINECART = REGISTRY.register("jukebox_minecart", () -> new MinecartJukeboxItem(properties("jukebox_minecart").stacksTo(1).dispensed(MinecartJukeboxItem.DISPENSE_BEHAVIOR)));
     public static final DeferredItem<BoomboxItem> BOOMBOX = REGISTRY.register("boombox", () -> new BoomboxItem(properties("boombox").stacksTo(1)));
     public static final DeferredItem<AlbumCoverItem> ALBUM_COVER = REGISTRY.register("album_cover", () -> new AlbumCoverItem(properties("album_cover").stacksTo(1)));
 

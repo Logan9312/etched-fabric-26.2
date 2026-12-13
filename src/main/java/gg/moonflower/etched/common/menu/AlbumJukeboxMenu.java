@@ -36,7 +36,7 @@ public class AlbumJukeboxMenu extends AbstractContainerMenu {
 
         for (int n = 0; n < 3; ++n) {
             for (int m = 0; m < 3; ++m) {
-                this.addSlot(new Slot(container, m + n * 3, 62 + m * 18, 17 + n * 18) {
+                this.addSlot(new Slot(container, m + n * 3, 62 + m * 18, 17 + n * 18, Slot.Section.CONTAINER) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         return PlayableRecord.isPlayableRecord(stack);
@@ -47,12 +47,12 @@ public class AlbumJukeboxMenu extends AbstractContainerMenu {
 
         for (int n = 0; n < 3; ++n) {
             for (int m = 0; m < 9; ++m) {
-                this.addSlot(new Slot(inventory, m + n * 9 + 9, 8 + m * 18, 84 + n * 18));
+                this.addSlot(new Slot(inventory, m + n * 9 + 9, 8 + m * 18, 84 + n * 18, Slot.Section.INVENTORY));
             }
         }
 
         for (int n = 0; n < 9; ++n) {
-            this.addSlot(new Slot(inventory, n, 8 + n * 18, 142));
+            this.addSlot(new Slot(inventory, n, 8 + n * 18, 142, Slot.Section.HOTBAR));
         }
     }
 

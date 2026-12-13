@@ -26,7 +26,7 @@ public class BoomboxMenu extends AbstractContainerMenu {
         super(EtchedMenus.BOOMBOX_MENU.get(), containerId);
         this.boomboxInventory = index == -1 ? new SimpleContainer(1) : new BoomboxContainer(inventory, index);
 
-        this.addSlot(new Slot(this.boomboxInventory, 0, 80, 20) {
+        this.addSlot(new Slot(this.boomboxInventory, 0, 80, 20, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return PlayableRecord.isPlayableRecord(stack);
@@ -40,7 +40,7 @@ public class BoomboxMenu extends AbstractContainerMenu {
 
         for (int y = 0; y < 3; ++y) {
             for (int x = 0; x < 9; ++x) {
-                this.addSlot(new Slot(inventory, x + y * 9 + 9, 8 + x * 18, y * 18 + 51) {
+                this.addSlot(new Slot(inventory, x + y * 9 + 9, 8 + x * 18, y * 18 + 51, Slot.Section.INVENTORY) {
                     @Override
                     public boolean mayPickup(Player player) {
                         return this.getItem().getItem() != EtchedItems.BOOMBOX.get();
@@ -50,7 +50,7 @@ public class BoomboxMenu extends AbstractContainerMenu {
         }
 
         for (int i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(inventory, i, 8 + i * 18, 109) {
+            this.addSlot(new Slot(inventory, i, 8 + i * 18, 109, Slot.Section.HOTBAR) {
                 @Override
                 public boolean mayPickup(Player player) {
                     return this.getItem().getItem() != EtchedItems.BOOMBOX.get();

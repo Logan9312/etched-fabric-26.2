@@ -35,7 +35,7 @@ public interface DownloadProgressListener {
      * @param percentage The percent downloaded for the file
      */
     default void progressStage(float percentage) {
-        this.progressStagePercentage((int) (Mth.clamp(percentage, 0.0F, 1.0F) * 100.0F));
+        this.progressStagePercentage((int) (Math.clamp(percentage, 0.0F, 1.0F) * 100.0F));
     }
 
     /**

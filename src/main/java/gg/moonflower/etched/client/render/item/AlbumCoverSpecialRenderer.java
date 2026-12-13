@@ -13,7 +13,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector3f;
@@ -25,7 +26,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
-/** Renders downloaded album artwork through Minecraft 26.2's special-item pipeline. */
+/** Renders downloaded album artwork through Minecraft's special-item pipeline. */
 public final class AlbumCoverSpecialRenderer implements SpecialModelRenderer<AlbumCoverSpecialRenderer.CoverArgument> {
     public static final AlbumCoverSpecialRenderer INSTANCE = new AlbumCoverSpecialRenderer();
     public static final Identifier TYPE_ID = Etched.etchedPath("album_cover");
@@ -33,7 +34,7 @@ public final class AlbumCoverSpecialRenderer implements SpecialModelRenderer<Alb
     private static final Identifier VANILLA_TEXTURE = Etched.etchedPath("textures/item/vanilla_album_cover.png");
 
     private final Map<Integer, CompletableFuture<AlbumCover>> covers = new ConcurrentHashMap<>();
-    private final Map<Integer, Identifier> dynamicTextures = new HashMap<>();
+    private final Map<Integer, DynamicCoverTexture> dynamicTextures = new HashMap<>();
 
     private AlbumCoverSpecialRenderer() {
     }
@@ -71,10 +72,11 @@ public final class AlbumCoverSpecialRenderer implements SpecialModelRenderer<Alb
         if (cover instanceof AlbumCover.ImageAlbumCover imageCover) {
             return this.dynamicTextures.computeIfAbsent(argument.key, key -> {
                 Identifier texture = Etched.etchedPath("album_cover/" + Integer.toUnsignedString(key));
-                DynamicTexture dynamicTexture = new DynamicTexture(() -> "Etched album cover " + key, imageCover.image());
-                Minecraft.getInstance().getTextureManager().register(texture, dynamicTexture);
-                return texture;
-            });
+                // Minecraft 26.4 removed DynamicTexture; upload the image and register it as an external texture.
+                TextureResources resources = TextureResources.from2dImage(() -> "Etched album cover " + key, imageCover.image());
+                Minecraft.getInstance().getTextureManager().registerProvider(texture, new ExternalTextureProvider(resources));
+                return new DynamicCoverTexture(texture, resources, imageCover.image());
+            }).location();
         }
         if (cover instanceof AlbumCover.ModelAlbumCover) {
             return VANILLA_TEXTURE;
@@ -141,7 +143,7 @@ public final class AlbumCoverSpecialRenderer implements SpecialModelRenderer<Alb
     }
 
     public void close() {
-        Map<Integer, Identifier> textures = Map.copyOf(this.dynamicTextures);
+        Map<Integer, DynamicCoverTexture> textures = Map.copyOf(this.dynamicTextures);
         this.dynamicTextures.clear();
         this.covers.forEach((key, future) -> {
             if (!textures.containsKey(key)) {
@@ -153,7 +155,16 @@ public final class AlbumCoverSpecialRenderer implements SpecialModelRenderer<Alb
             }
         });
         this.covers.clear();
-        textures.values().forEach(Minecraft.getInstance().getTextureManager()::release);
+        textures.values().forEach(DynamicCoverTexture::release);
+    }
+
+    /** An uploaded cover image; the renderer owns both the GPU texture and the source image. */
+    private record DynamicCoverTexture(Identifier location, TextureResources resources, NativeImage image) {
+        private void release() {
+            Minecraft.getInstance().getTextureManager().release(this.location);
+            this.resources.close();
+            this.image.close();
+        }
     }
 
     public record CoverArgument(int key, CompletableFuture<AlbumCover> future) {

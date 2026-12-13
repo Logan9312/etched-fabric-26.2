@@ -48,10 +48,9 @@ public class StopListeningSound implements SoundInstance, SoundStopListener, Wra
         return this.source.getIdentifier();
     }
 
-    @Nullable
     @Override
-    public WeighedSoundEvents getOrResolve(SoundManager soundManager) {
-        return this.source.getOrResolve(soundManager);
+    public boolean resolveAndSelectSound(SoundManager soundManager) {
+        return this.source.resolveAndSelectSound(soundManager);
     }
 
     @Nullable

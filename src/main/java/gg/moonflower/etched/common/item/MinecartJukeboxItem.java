@@ -1,11 +1,14 @@
 package gg.moonflower.etched.common.item;
 
+import com.mojang.serialization.MapCodec;
 import gg.moonflower.etched.common.entity.MinecartJukebox;
+import gg.moonflower.etched.core.Etched;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
@@ -20,16 +23,38 @@ import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+
 /**
  * @author Ocelot
  */
 public class MinecartJukeboxItem extends Item {
 
-    private static final DispenseItemBehavior DISPENSE_ITEM_BEHAVIOR = new DefaultDispenseItemBehavior() {
-        private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
+    /**
+     * Dispenser behavior list used by the jukebox minecart. Minecraft 26.4 resolves dispenser behavior
+     * from the item's data-driven {@code dispense_behavior} component; the list itself is defined in
+     * {@code data/etched/dispense_behavior/jukebox_minecart.json} as this placement followed by
+     * {@code minecraft:drop_item}, matching the previous fall-back-to-default-dispense behavior.
+     */
+    public static final ResourceKey<List<DispenseBehavior>> DISPENSE_BEHAVIOR = ResourceKey.create(Registries.DISPENSE_BEHAVIOR, Etched.etchedPath("jukebox_minecart"));
+
+    public MinecartJukeboxItem(Item.Properties properties) {
+        super(properties);
+    }
+
+    /**
+     * Places a jukebox minecart in front of a dispenser, or fails so the next behavior (dropping the item) runs.
+     */
+    public static final class PlaceJukeboxMinecartBehavior implements DispenseBehavior {
+
+        public static final PlaceJukeboxMinecartBehavior INSTANCE = new PlaceJukeboxMinecartBehavior();
+        public static final MapCodec<PlaceJukeboxMinecartBehavior> MAP_CODEC = MapCodec.unit(INSTANCE);
+
+        private PlaceJukeboxMinecartBehavior() {
+        }
 
         @Override
-        protected ItemStack execute(BlockSource source, ItemStack stack) {
+        public DispenseResult execute(BlockSource source, ItemStack stack) {
             Direction direction = source.state().getValue(DispenserBlock.FACING);
             ServerLevel serverlevel = source.level();
             Vec3 vec3 = source.center();
@@ -38,9 +63,7 @@ public class MinecartJukeboxItem extends Item {
             double d2 = vec3.z() + (double) direction.getStepZ() * 1.125;
             BlockPos blockpos = source.pos().relative(direction);
             BlockState blockstate = serverlevel.getBlockState(blockpos);
-            RailShape railshape = blockstate.getBlock() instanceof BaseRailBlock railBlock
-                    ? blockstate.getValue(railBlock.getShapeProperty())
-                    : RailShape.NORTH_SOUTH;
+            RailShape railshape = getRailShape(blockstate);
             double d3;
             if (blockstate.is(BlockTags.RAILS)) {
                 if (railshape.isSlope()) {
@@ -50,13 +73,11 @@ public class MinecartJukeboxItem extends Item {
                 }
             } else {
                 if (!blockstate.isAir() || !serverlevel.getBlockState(blockpos.below()).is(BlockTags.RAILS)) {
-                    return this.defaultDispenseItemBehavior.dispense(source, stack);
+                    return DispenseResult.failure();
                 }
 
                 BlockState blockstate1 = serverlevel.getBlockState(blockpos.below());
-                RailShape railshape1 = blockstate1.getBlock() instanceof BaseRailBlock railBlock
-                        ? blockstate1.getValue(railBlock.getShapeProperty())
-                        : RailShape.NORTH_SOUTH;
+                RailShape railshape1 = getRailShape(blockstate1);
                 if (direction != Direction.DOWN && railshape1.isSlope()) {
                     d3 = -0.4;
                 } else {
@@ -67,18 +88,13 @@ public class MinecartJukeboxItem extends Item {
             MinecartJukebox jukeboxMinecart = new MinecartJukebox(serverlevel, d0, d1 + d3, d2);
             serverlevel.addFreshEntity(jukeboxMinecart);
             stack.shrink(1);
-            return stack;
+            return DispenseResult.success(stack);
         }
 
         @Override
-        protected void playSound(BlockSource source) {
-            source.level().levelEvent(1000, source.pos(), 0);
+        public MapCodec<PlaceJukeboxMinecartBehavior> codec() {
+            return MAP_CODEC;
         }
-    };
-
-    public MinecartJukeboxItem(Item.Properties properties) {
-        super(properties);
-        DispenserBlock.registerBehavior(this, DISPENSE_ITEM_BEHAVIOR);
     }
 
     @Override
@@ -92,9 +108,7 @@ public class MinecartJukeboxItem extends Item {
 
         ItemStack itemstack = context.getItemInHand();
         if (level instanceof ServerLevel serverlevel) {
-            RailShape railshape = blockstate.getBlock() instanceof BaseRailBlock railBlock
-                    ? blockstate.getValue(railBlock.getShapeProperty())
-                    : RailShape.NORTH_SOUTH;
+            RailShape railshape = getRailShape(blockstate);
             double d0 = 0.0;
             if (railshape.isSlope()) {
                 d0 = 0.5;
@@ -107,5 +121,9 @@ public class MinecartJukeboxItem extends Item {
 
         itemstack.shrink(1);
         return InteractionResult.SUCCESS;
+    }
+
+    private static RailShape getRailShape(BlockState state) {
+        return state.getBlock() instanceof BaseRailBlock railBlock ? state.getValue(railBlock.getShapeProperty()) : RailShape.NORTH_SOUTH;
     }
 }

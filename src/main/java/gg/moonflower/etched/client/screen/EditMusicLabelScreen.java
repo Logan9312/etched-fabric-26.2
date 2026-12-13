@@ -1,13 +1,12 @@
 package gg.moonflower.etched.client.screen;
 
-import net.minecraft.client.renderer.RenderPipelines;
-
 import gg.moonflower.etched.common.component.MusicLabelComponent;
 import gg.moonflower.etched.common.network.play.ServerboundEditMusicLabelPacket;
 import gg.moonflower.etched.core.Etched;
 import gg.moonflower.etched.core.registry.EtchedComponents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -103,22 +102,22 @@ public class EditMusicLabelScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         this.extractTransparentBackground(graphics);
 
         int leftPos = (this.width - this.imageWidth) / 2;
         int topPos = (this.height - this.imageHeight) / 2;
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
         graphics.text(this.font, TITLE_COMPONENT, leftPos + 7, topPos + 77, 4210752, false);
         graphics.text(this.font, AUTHOR_COMPONENT, leftPos + 7, topPos + 77 + 30, 4210752, false);
 
         int primaryLabelColor = this.musicLabel.primaryColor();
         int secondaryLabelColor = this.musicLabel.secondaryColor();
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, LABEL, leftPos, topPos, 0, 0, this.imageWidth, 70, 256, 256, 0xFF000000 | primaryLabelColor);
+        graphics.blit(GuiPipeline.TEXTURED, LABEL, leftPos, topPos, 0, 0, this.imageWidth, 70, 256, 256, 0xFF000000 | primaryLabelColor);
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, LABEL, leftPos, topPos, 0, 70, this.imageWidth, 70, 256, 256, 0xFF000000 | secondaryLabelColor);
+        graphics.blit(GuiPipeline.TEXTURED, LABEL, leftPos, topPos, 0, 70, this.imageWidth, 70, 256, 256, 0xFF000000 | secondaryLabelColor);
     }
 
     @Override
