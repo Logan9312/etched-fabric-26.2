@@ -19,7 +19,7 @@ public final class EtchedClientGameTests implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		MixinEnvironment.getCurrentEnvironment().audit();
 		checkOnlineSoundResolution();
-		checkEmptyLocalSoundEvent();
+		checkEmptyLocalSoundEvent(context);
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
 			context.waitFor(client -> client.level != null);
 			context.waitTicks(40);
@@ -27,7 +27,7 @@ public final class EtchedClientGameTests implements FabricClientGameTest {
 		}
 	}
 
-	private static void checkEmptyLocalSoundEvent() {
+	private static void checkEmptyLocalSoundEvent(ClientGameTestContext context) {
 		// 26.4 selects null from an event with no sounds; playback must fail cleanly, not throw.
 		boolean[] failed = {false};
 		DownloadProgressListener listener = new DownloadProgressListener() {
@@ -43,7 +43,9 @@ public final class EtchedClientGameTests implements FabricClientGameTest {
 		if (!sound.resolveAndSelectSound(null)) {
 			throw new AssertionError("Local sound did not resolve");
 		}
-		var stream = sound.getAudioStream(null, Identifier.parse("etched-gametest:empty"), false).join();
+		// Local playback looks the event up through Minecraft, which must run on the client thread.
+		var stream = context.computeOnClient(client ->
+				sound.getAudioStream(null, Identifier.parse("etched-gametest:empty"), false)).join();
 		if (stream != EmptyAudioStream.INSTANCE || !failed[0]) {
 			throw new AssertionError("Empty local sound event should fail to an empty stream");
 		}
