@@ -63,9 +63,7 @@ public class MinecartJukeboxItem extends Item {
             double d2 = vec3.z() + (double) direction.getStepZ() * 1.125;
             BlockPos blockpos = source.pos().relative(direction);
             BlockState blockstate = serverlevel.getBlockState(blockpos);
-            RailShape railshape = blockstate.getBlock() instanceof BaseRailBlock railBlock
-                    ? blockstate.getValue(railBlock.getShapeProperty())
-                    : RailShape.NORTH_SOUTH;
+            RailShape railshape = getRailShape(blockstate);
             double d3;
             if (blockstate.is(BlockTags.RAILS)) {
                 if (railshape.isSlope()) {
@@ -79,9 +77,7 @@ public class MinecartJukeboxItem extends Item {
                 }
 
                 BlockState blockstate1 = serverlevel.getBlockState(blockpos.below());
-                RailShape railshape1 = blockstate1.getBlock() instanceof BaseRailBlock railBlock
-                        ? blockstate1.getValue(railBlock.getShapeProperty())
-                        : RailShape.NORTH_SOUTH;
+                RailShape railshape1 = getRailShape(blockstate1);
                 if (direction != Direction.DOWN && railshape1.isSlope()) {
                     d3 = -0.4;
                 } else {
@@ -112,9 +108,7 @@ public class MinecartJukeboxItem extends Item {
 
         ItemStack itemstack = context.getItemInHand();
         if (level instanceof ServerLevel serverlevel) {
-            RailShape railshape = blockstate.getBlock() instanceof BaseRailBlock railBlock
-                    ? blockstate.getValue(railBlock.getShapeProperty())
-                    : RailShape.NORTH_SOUTH;
+            RailShape railshape = getRailShape(blockstate);
             double d0 = 0.0;
             if (railshape.isSlope()) {
                 d0 = 0.5;
@@ -127,5 +121,9 @@ public class MinecartJukeboxItem extends Item {
 
         itemstack.shrink(1);
         return InteractionResult.SUCCESS;
+    }
+
+    private static RailShape getRailShape(BlockState state) {
+        return state.getBlock() instanceof BaseRailBlock railBlock ? state.getValue(railBlock.getShapeProperty()) : RailShape.NORTH_SOUTH;
     }
 }

@@ -5,7 +5,7 @@
   "name": "Etched Fabric",
   "description": "A private Fabric 26.4 port of Etched 5.1.0.",
   "authors": ["Ocelot", "Jackson", "Farcr (Art)", "AstraZoey (Sound Design)"],
-  "contributors": ["Logan9312 (Fabric 26.2 port)"],
+  "contributors": ["Logan9312 (Fabric port)"],
   "contact": {
     "sources": "https://github.com/Logan9312/etched-fabric-26.2",
     "issues": "https://github.com/Logan9312/etched-fabric-26.2/issues"

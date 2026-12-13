@@ -8,6 +8,10 @@ import gg.moonflower.etched.api.sound.AbstractOnlineSoundInstance;
 import gg.moonflower.etched.api.sound.StopListeningSound;
 import gg.moonflower.etched.api.sound.source.AudioSource;
 import net.minecraft.sounds.SoundSource;
+import gg.moonflower.etched.api.util.DownloadProgressListener;
+import gg.moonflower.etched.client.sound.EmptyAudioStream;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 @SuppressWarnings("UnstableApiUsage")
 public final class EtchedClientGameTests implements FabricClientGameTest {
@@ -15,10 +19,33 @@ public final class EtchedClientGameTests implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		MixinEnvironment.getCurrentEnvironment().audit();
 		checkOnlineSoundResolution();
+		checkEmptyLocalSoundEvent();
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
 			context.waitFor(client -> client.level != null);
 			context.waitTicks(40);
 			context.takeScreenshot("etched-client-smoke-test");
+		}
+	}
+
+	private static void checkEmptyLocalSoundEvent() {
+		// 26.4 selects null from an event with no sounds; playback must fail cleanly, not throw.
+		boolean[] failed = {false};
+		DownloadProgressListener listener = new DownloadProgressListener() {
+			@Override public void progressStartRequest(Component component) {}
+			@Override public void progressStartDownload(float size) {}
+			@Override public void progressStagePercentage(int percentage) {}
+			@Override public void progressStartLoading() {}
+			@Override public void onSuccess() {}
+			@Override public void onFail() { failed[0] = true; }
+		};
+		var sound = new AbstractOnlineSoundInstance("etched-gametest:empty", null, 16, SoundSource.RECORDS,
+				listener, AudioSource.AudioFileType.FILE, false);
+		if (!sound.resolveAndSelectSound(null)) {
+			throw new AssertionError("Local sound did not resolve");
+		}
+		var stream = sound.getAudioStream(null, Identifier.parse("etched-gametest:empty"), false).join();
+		if (stream != EmptyAudioStream.INSTANCE || !failed[0]) {
+			throw new AssertionError("Empty local sound event should fail to an empty stream");
 		}
 	}
 

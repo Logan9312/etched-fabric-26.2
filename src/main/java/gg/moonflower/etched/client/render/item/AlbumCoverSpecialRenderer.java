@@ -26,7 +26,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
-/** Renders downloaded album artwork through Minecraft 26.2's special-item pipeline. */
+/** Renders downloaded album artwork through Minecraft's special-item pipeline. */
 public final class AlbumCoverSpecialRenderer implements SpecialModelRenderer<AlbumCoverSpecialRenderer.CoverArgument> {
     public static final AlbumCoverSpecialRenderer INSTANCE = new AlbumCoverSpecialRenderer();
     public static final Identifier TYPE_ID = Etched.etchedPath("album_cover");

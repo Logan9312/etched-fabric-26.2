@@ -96,7 +96,15 @@ public class AbstractOnlineSoundInstance extends AbstractSoundInstance {
                     return CompletableFuture.failedFuture(new FileNotFoundException("Unable to play unknown soundEvent: " + soundId));
                 }
 
-                return loader.getStream(weighedSoundEvents.getSound(this.random).getPath(), repeatInstantly).thenApply(MonoWrapper::new).handleAsync((stream, throwable) -> {
+                // 26.4 returns null, not an empty sound, when the event has nothing to play.
+                Sound selected = weighedSoundEvents.getSound(this.random);
+                if (selected == null) {
+                    LOGGER.error("Sound event has no playable sounds: {}", onlineSound.getURL());
+                    onlineSound.getProgressListener().onFail();
+                    return CompletableFuture.completedFuture(EmptyAudioStream.INSTANCE);
+                }
+
+                return loader.getStream(selected.getPath(), repeatInstantly).thenApply(MonoWrapper::new).handleAsync((stream, throwable) -> {
                     if (throwable != null) {
                         LOGGER.error("Failed to load audio from client: {}", onlineSound.getURL(), throwable);
                         onlineSound.getProgressListener().onFail();

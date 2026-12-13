@@ -74,7 +74,8 @@ API adaptations, with behavior kept equivalent:
 
 - Dispenser behavior is data-driven in 26.4. The jukebox minecart registers the
   `etched:place_jukebox_minecart` behavior type and ships `data/etched/dispense_behavior/jukebox_minecart.json`
-  (place, then `minecraft:drop_item`), matching the previous fall-back-to-drop behavior.
+  (place, then `minecraft:drop_item`), matching the previous fall-back-to-drop behavior. One
+  difference: with no rail, the dispenser now plays its sound and smoke once instead of twice.
 - Client ID mappers, entity renderers and menu screens moved to built-in client registries;
   Etched registers into them during client initialization.
 - Container slots declare a `Slot.Section` (used for 26.4 keyboard navigation and narration).
