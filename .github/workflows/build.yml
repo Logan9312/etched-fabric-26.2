@@ -11,7 +11,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    # Shared LoganLab runners; pull requests from forks use GitHub-hosted runners.
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-24.04' || fromJSON('["self-hosted","Linux","X64","etched-ci"]') }}
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
@@ -49,7 +50,8 @@ jobs:
     timeout-minutes: 20
     env:
       # OpenAL's null backend exercises sound-engine initialization on a
-      # headless runner without requiring a physical sound card.
+      # headless runner without requiring a physical sound card. The runner image
+      # ships Xvfb and Mesa's software Vulkan driver (lavapipe), which 26.4 renders with.
       ALSOFT_DRIVERS: "null"
     steps:
       - name: checkout repository
@@ -62,12 +64,6 @@ jobs:
           java-version: '25'
           distribution: 'microsoft'
           cache: gradle
-      - name: install headless graphics support
-        run: |
-          if ! command -v xvfb-run >/dev/null 2>&1; then
-            apt-get update
-            DEBIAN_FRONTEND=noninteractive apt-get install -y xvfb xauth libgl1 libglx-mesa0 libasound2
-          fi
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: run client game tests
