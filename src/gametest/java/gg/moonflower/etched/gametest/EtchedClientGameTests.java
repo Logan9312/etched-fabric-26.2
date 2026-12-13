@@ -28,8 +28,11 @@ public final class EtchedClientGameTests implements FabricClientGameTest {
 				16, SoundSource.RECORDS, null, AudioSource.AudioFileType.FILE, false);
 		int[] stopped = {0};
 		var wrapper = StopListeningSound.create(sound, () -> stopped[0]++);
-		var event = wrapper.getOrResolve(null);
-		if (event == null || sound.getSoundEvent() != event || wrapper.getSoundEvent() != event
+		if (!wrapper.resolveAndSelectSound(null)) {
+			throw new AssertionError("Online sound did not resolve without a resource-pack lookup");
+		}
+		var event = wrapper.getSoundEvent();
+		if (event == null || sound.getSoundEvent() != event
 				|| !(wrapper.getSound() instanceof AbstractOnlineSoundInstance.OnlineSound)) {
 			throw new AssertionError("Online sound resolution lost its event or stream source");
 		}

@@ -8,6 +8,7 @@ import gg.moonflower.etched.core.Etched;
 import gg.moonflower.etched.core.registry.EtchedBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -117,7 +118,7 @@ public class AlbumJukeboxBlockEntity extends RandomizableContainerBlockEntity im
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 
@@ -283,7 +284,7 @@ public class AlbumJukeboxBlockEntity extends RandomizableContainerBlockEntity im
      */
     public void nextPlayingIndex(boolean reverse) {
         boolean wrap = false;
-        this.playingIndex = Mth.clamp(this.playingIndex, 0, this.getContainerSize() - 1);
+        this.playingIndex = Math.clamp(this.playingIndex, 0, this.getContainerSize() - 1);
         while (!PlayableRecord.isPlayableRecord(this.getItem(this.playingIndex))) {
             if (reverse) {
                 this.playingIndex--;

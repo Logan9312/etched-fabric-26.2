@@ -1,7 +1,5 @@
 package gg.moonflower.etched.client.screen;
 
-import net.minecraft.client.renderer.RenderPipelines;
-
 import gg.moonflower.etched.api.record.PlayableRecord;
 import gg.moonflower.etched.api.record.TrackData;
 import gg.moonflower.etched.api.sound.SoundTracker;
@@ -13,16 +11,21 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -84,16 +87,10 @@ public class AlbumJukeboxScreen extends AbstractContainerScreen<AlbumJukeboxMenu
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        this.extractTooltip(graphics, mouseX, mouseY);
-    }
-
-    @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         int guiLeft = (this.width - this.imageWidth) / 2;
         int guiTop = (this.height - this.imageHeight) / 2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_LOCATION, guiLeft, guiTop, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, CONTAINER_LOCATION, guiLeft, guiTop, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
         this.playingIndex = -1;
         this.playingTrack = 0;
@@ -117,22 +114,30 @@ public class AlbumJukeboxScreen extends AbstractContainerScreen<AlbumJukeboxMenu
     }
 
     @Override
-    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
-        List<Component> tooltip = super.getTooltipFromContainerItem(stack);
+    protected void updateSlotWidgets() {
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new SlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos, this::createSlotTooltip));
+        }
+        this.setSlotWidgets(widgets);
+    }
 
-        if (this.hoveredSlot != null && this.hoveredSlot.index == this.playingIndex) {
+    private Tooltip createSlotTooltip(Slot slot, ItemStack stack) {
+        List<Component> tooltip = new ArrayList<>(getTooltipFromItem(this.minecraft, stack));
+
+        if (slot.index == this.playingIndex) {
             if (this.playingTrack >= 0) {
                 List<TrackData> tracks = PlayableRecord.getTracks(this.minecraft.getConnection().registryAccess(), stack);
                 if (this.playingTrack < tracks.size()) {
                     // TODO use lang key
                     TrackData track = tracks.get(this.playingTrack);
                     tooltip.add(NOW_PLAYING.copy().append(": ").append(track.getDisplayName()).append(" (" + (this.playingTrack + 1) + "/" + tracks.size() + ")"));
-                    return tooltip;
+                    return Tooltip.createForItem(tooltip, stack);
                 }
             }
             tooltip.add(NOW_PLAYING);
         }
 
-        return tooltip;
+        return Tooltip.createForItem(tooltip, stack);
     }
 }

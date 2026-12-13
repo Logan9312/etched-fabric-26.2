@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import net.fabricmc.fabric.api.gametest.v1.CustomTestMethodInvoker;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -13,6 +15,8 @@ import net.minecraft.world.entity.ai.behavior.VillagerGoalPackages;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 
 import gg.moonflower.etched.common.blockentity.AlbumJukeboxBlockEntity;
@@ -24,8 +28,10 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import gg.moonflower.etched.common.entity.MinecartJukebox;
+import gg.moonflower.etched.common.item.MinecartJukeboxItem;
 import gg.moonflower.etched.core.registry.EtchedBlocks;
 import gg.moonflower.etched.core.registry.EtchedEntities;
+import gg.moonflower.etched.core.registry.EtchedItems;
 import gg.moonflower.etched.core.registry.EtchedVillagers;
 
 public final class EtchedGameTests implements CustomTestMethodInvoker {
@@ -54,7 +60,7 @@ public final class EtchedGameTests implements CustomTestMethodInvoker {
 	public void radioDropsMatchPortalState(GameTestHelper helper) {
 		for (boolean portal : new boolean[]{false, true}) {
 			var state = EtchedBlocks.RADIO.get().defaultBlockState().setValue(RadioBlock.PORTAL, portal);
-			var drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1)), null);
+			var drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1)), null, null, ItemStack.EMPTY);
 			var expected = portal ? EtchedBlocks.PORTAL_RADIO_ITEM.get() : EtchedBlocks.RADIO.get().asItem();
 			helper.assertTrue(drops.size() == 1 && drops.getFirst().is(expected) && drops.getFirst().getCount() == 1,
 					"Radio with portal=" + portal + " must drop exactly its own item; got " + drops);
@@ -126,6 +132,41 @@ public final class EtchedGameTests implements CustomTestMethodInvoker {
 			helper.assertEntityPresent(EtchedEntities.JUKEBOX_MINECART.get());
 		helper.succeed();
 		});
+	}
+
+	@GameTest
+	public void dispenserPlacesJukeboxMinecartOnRail(GameTestHelper helper) {
+		// Minecraft 26.4 resolves dispenser behavior from the data-driven dispense_behavior component.
+		var stack = new ItemStack(EtchedItems.JUKEBOX_MINECART.get());
+		var behavior = stack.get(DataComponents.DISPENSE_BEHAVIOR);
+		helper.assertTrue(behavior != null && behavior.is(MinecartJukeboxItem.DISPENSE_BEHAVIOR),
+				"Jukebox minecart must use etched:jukebox_minecart dispense behavior; got " + behavior);
+
+		this.loadDispenser(helper, stack);
+		helper.setBlock(2, 0, 1, Blocks.STONE);
+		helper.setBlock(2, 1, 1, Blocks.RAIL);
+		helper.pulseRedstone(new BlockPos(0, 1, 1), 2);
+		helper.succeedWhen(() -> {
+			helper.assertEntityPresent(EtchedEntities.JUKEBOX_MINECART.get(), 2, 1, 1);
+			helper.assertTrue(helper.getBlockEntity(new BlockPos(1, 1, 1), DispenserBlockEntity.class).isEmpty(),
+					"Dispenser should consume the placed jukebox minecart");
+		});
+	}
+
+	@GameTest
+	public void dispenserDropsJukeboxMinecartWithoutRail(GameTestHelper helper) {
+		this.loadDispenser(helper, new ItemStack(EtchedItems.JUKEBOX_MINECART.get()));
+		helper.setBlock(2, 0, 1, Blocks.STONE);
+		helper.pulseRedstone(new BlockPos(0, 1, 1), 2);
+		helper.succeedWhen(() -> {
+			helper.assertItemEntityPresent(EtchedItems.JUKEBOX_MINECART.get());
+			helper.assertEntityNotPresent(EtchedEntities.JUKEBOX_MINECART.get());
+		});
+	}
+
+	private void loadDispenser(GameTestHelper helper, ItemStack stack) {
+		helper.setBlock(1, 1, 1, Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.EAST));
+		helper.getBlockEntity(new BlockPos(1, 1, 1), DispenserBlockEntity.class).setItem(0, stack);
 	}
 
 	@Override

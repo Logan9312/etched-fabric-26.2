@@ -16,7 +16,7 @@ Status values:
 
 | Subsystem | Status | Evidence / remaining work |
 | --- | --- | --- |
-| Fabric 26.2 build and metadata | automated verified | Java 25, Fabric Loader 0.19.3 and Fabric API 0.156.0+26.2. `clean build` runs `parityTest` and packages successfully. |
+| Fabric 26.4 build and metadata | automated verified | Java 25, Gradle 9.8.0, Loom 1.19.7, Fabric Loader 0.20.1 and Fabric API 0.169.3+26.4. `clean build` runs `parityTest` and packages successfully. |
 | Registries and initialization | automated verified | Registry IDs and counts match upstream: 3 blocks, 2 block entities, 10 items, 1 entity, 5 menus, 7 components, 3 recipe serializers, 1 sound, 1 POI and 1 profession. Server GameTests place all three blocks, verify both block entities, and spawn/tick the jukebox minecart. |
 | Runtime resources | automated verified | All JSON parses; all bard trade tags resolve to checked-in trade files; vanilla recipe ingredients use Minecraft 26.2 string/tag syntax. Upstream assets/data are otherwise byte-equivalent after accounting for required 26.2 item definitions and GUI-sprite relocation. A fresh in-world reload remains a manual release check. |
 | Data components and codecs | automated verified | Persistent and direct-buffer network round trips cover track data, music tracks, labels, every disc pattern and paused state. Registry-aware ItemStack components still require world/save fixtures. The paused codec retains upstream unit-form compatibility. |
@@ -27,7 +27,7 @@ Status values:
 | Album-cover grindstone removal | implemented | `GrindstoneMenuMixin` restores upstream removal of the nested cover stack. Required mixin applies during client launch; result-slot and take-result behavior need a gameplay test. |
 | Boombox | implemented | Menu, playback state and player synchronization are present. Entity-music packet storage tails round-trip automatically, and the playing arm pose is restored after attack animation. Two-client playback and a visual pose check remain. |
 | Radio and portal radio | manual test needed | Streaming, menus, Nether item conversion and dimension behavior are present. Test URL validation, save/reload, redstone and portal conversion. |
-| Jukebox minecart | manual test needed | Entity, dispenser/item behavior, persistence, renderer and playback are present. Late-tracking playback/state synchronization is not proven. |
+| Jukebox minecart | manual test needed | Entity, dispenser/item behavior, persistence, renderer and playback are present. Server GameTests dispense the cart onto a rail and verify the no-rail fallback drops the item through the 26.4 data-driven `etched:jukebox_minecart` dispense behavior. Late-tracking playback/state synchronization is not proven. |
 | Bard profession and trades | automated verified | Profession name key is corrected. Levels 1–5 reference 26.2 data-driven trade sets reproducing upstream prices, quantities, direction, uses and XP; resource linkage and the unusual note-block purchase direction are checked. A server GameTest also constructs the Bard work package through the live mixin path. Actual offer generation still needs an integrated-world test. |
 | Bard village houses | implemented | Server-start injection restores five normal and zombie village-pool additions with upstream weights and structures. Desert/savanna/snowy intentionally use `minecraft:empty` because upstream referenced a nonexistent `minecraft:bard_house` processor and silently skipped those normal houses. Integrated generation is not yet verified. |
 | Vanilla jukebox integration | manual test needed | Playable components, hopper behavior and stop/start hooks are present. Late join, chunk reload and save/restart behavior require two-client testing. |
@@ -42,7 +42,7 @@ Status values:
 | Sophisticated Core compatibility | deferred | Upstream integration classes require NeoForge-only APIs and are excluded. Packet layout no longer depends on whether a mod named `sophisticatedcore` is installed. Revisit only if a compatible Fabric 26.2 API exists. |
 | Fabric-native datagen | known gap | Runtime data is checked in and validated syntactically, but the retained NeoForge providers are excluded and cannot regenerate it. |
 | Dedicated-server startup | automated verified | The server GameTest runner accepts the EULA, loads recipes/advancements, reaches world readiness, executes live ticks and shuts down cleanly. Save/restart and real player join remain external/manual validation requirements. |
-| Automated regression suite | automated verified | `build` runs packet/component/resource parity checks plus server GameTests that audit every server mixin, stress 32 villagers through 100 AI ticks, exercise the Bard work-package mixin, place every Etched block/block entity and tick the custom minecart. Client GameTests audit client mixins, complete resource reload and an integrated-world join, render frames, and capture a screenshot on the self-hosted `etched-ci` runners; a second launch smoke-tests the production JAR. Registry-aware ItemStack/payload fixtures and multi-client scenarios remain. |
+| Automated regression suite | automated verified | `build` runs packet/component/resource parity checks plus server GameTests that audit every server mixin, stress 32 villagers through 100 AI ticks, exercise the Bard work-package mixin, place every Etched block/block entity, tick the custom minecart and dispense it from a dispenser with and without a rail. Client GameTests audit client mixins, complete resource reload and an integrated-world join, render frames, and capture a screenshot on the self-hosted `etched-ci` runners; a second launch smoke-tests the production JAR. Registry-aware ItemStack/payload fixtures and multi-client scenarios remain. |
 
 ## Audit findings fixed in alpha.4 and alpha.5
 
@@ -61,6 +61,32 @@ Status values:
 - Added repeatable packet and resource regression checks to the normal Gradle `check`/`build` lifecycle.
 - Alpha.5 migrates all eight rejected vanilla recipes to Minecraft 26.2 ingredient syntax and prevents legacy ingredient objects from returning.
 - Alpha.5 forwards SoundCloud track authorization and continues past a dead progressive/HLS candidate.
+
+## Minecraft 26.4 port (alpha.9)
+
+Registry IDs, block-entity/entity NBT keys and item-component codecs are unchanged. A
+dedicated-server check created a world with the 26.3 alpha.8 build (Etched blocks, block
+entities, component-bearing items in containers, a vanilla jukebox holding an etched disc
+and a loaded jukebox minecart), then loaded and re-saved it with alpha.9; every inspected
+Etched value was identical.
+
+API adaptations, with behavior kept equivalent:
+
+- Dispenser behavior is data-driven in 26.4. The jukebox minecart registers the
+  `etched:place_jukebox_minecart` behavior type and ships `data/etched/dispense_behavior/jukebox_minecart.json`
+  (place, then `minecraft:drop_item`), matching the previous fall-back-to-drop behavior.
+- Client ID mappers, entity renderers and menu screens moved to built-in client registries;
+  Etched registers into them during client initialization.
+- Container slots declare a `Slot.Section` (used for 26.4 keyboard navigation and narration).
+  The album-jukebox "now playing" tooltip moved to a slot-widget tooltip provider.
+- Removed `DynamicTexture`: downloaded album covers upload through `TextureResources`
+  registered as external textures, with the same release-on-reload/disconnect lifecycle.
+- Sound instances resolve through `resolveAndSelectSound`; the etching-table click uses the
+  same UI sound/volume as before. Music-label dye mixing reads 26.4's
+  `CommonColors.TEXTURE_TINT_COLORS`, whose values match 26.3's dye diffuse colors.
+- New vanilla behavior: 26.4 jukebox playlist mode (a container above a jukebox) only cycles
+  items with `minecraft:jukebox_playable`, so etched discs are neither queued from nor
+  advanced out of that container. Single etched discs in a jukebox still play as before.
 
 ## Required manual/runtime scenarios
 

@@ -1,13 +1,14 @@
-# Etched Fabric 26.3
+# Etched Fabric 26.4
 
-Private Fabric 26.3 port of [Etched 5.1.0](https://github.com/jacksonhardaway/etched).
+Private Fabric 26.4 port of [Etched 5.1.0](https://github.com/jacksonhardaway/etched).
 
 This repository targets behavioral parity with the upstream NeoForge release. The historical 1.19.2 Fabric implementation is used only as a loader-integration reference; Pollen is not carried forward.
 
 ## Status
 
-`alpha.7` targets Minecraft 26.3. It passes the codec/resource checks, server GameTests,
-and client startup/mixin audit. Multiplayer playback still needs hands-on testing.
+`alpha.9` targets Minecraft 26.4. It passes the codec/resource checks, server GameTests,
+and client startup/mixin audit. Worlds saved by the 26.3 builds load with their Etched
+blocks, items and entities intact. Multiplayer playback still needs hands-on testing.
 
 This is not yet a claim of perfect 1:1 parity. Dynamic downloaded album artwork, custom
 disc/label tint rendering, bard trades and village-pool injection need further parity work,
@@ -15,9 +16,9 @@ and multiplayer gameplay still needs hands-on testing. See [PARITY.md](PARITY.md
 
 ## Requirements
 
-- Minecraft 26.3
-- Fabric Loader 0.19.5+
-- Fabric API 0.160.7+26.3
+- Minecraft 26.4
+- Fabric Loader 0.20.1+
+- Fabric API 0.169.3+26.4
 - Java 25
 
 ## Build

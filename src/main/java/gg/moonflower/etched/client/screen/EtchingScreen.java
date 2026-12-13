@@ -1,7 +1,5 @@
 package gg.moonflower.etched.client.screen;
 
-import net.minecraft.client.renderer.RenderPipelines;
-
 import com.mojang.datafixers.util.Pair;
 import gg.moonflower.etched.api.record.PlayableRecord;
 import gg.moonflower.etched.api.record.TrackData;
@@ -15,6 +13,7 @@ import gg.moonflower.etched.core.registry.EtchedComponents;
 import gg.moonflower.etched.core.registry.EtchedItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -121,15 +120,12 @@ public class EtchingScreen extends AbstractContainerScreen<EtchingMenu> implemen
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
-        this.extractTooltip(guiGraphics, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
+        this.extractReasonTooltip(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
     }
 
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor guiGraphics, int x, int y) {
-        super.extractTooltip(guiGraphics, x, y);
-
+    private void extractReasonTooltip(GuiGraphicsExtractor guiGraphics, int x, int y) {
         boolean isEtched = this.discStack.is(EtchedItems.ETCHED_MUSIC_DISC.get());
         List<FormattedCharSequence> reasonLines = new ArrayList<>();
         if (!isEtched && !this.discStack.isEmpty() && this.labelStack.isEmpty()) {
@@ -151,13 +147,15 @@ public class EtchingScreen extends AbstractContainerScreen<EtchingMenu> implemen
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
         if ((!this.url.getValue().isEmpty() && !TrackData.isValidURL(this.url.getValue())) || !this.invalidReason.isEmpty() || (this.discStack.getItem() != EtchedItems.ETCHED_MUSIC_DISC.get() && ((!this.discStack.isEmpty() && this.labelStack.isEmpty()) || (this.discStack.isEmpty() && !this.labelStack.isEmpty())))) {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos + 83, this.topPos + 44, 0, 226, 27, 17, 256, 256);
+            guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos + 83, this.topPos + 44, 0, 226, 27, 17, 256, 256);
         }
 
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos + 9, this.topPos + 21, 0, (this.discStack.getItem() == EtchedItems.ETCHED_MUSIC_DISC.get() || (!this.discStack.isEmpty() && !this.labelStack.isEmpty()) ? 180 : 196), 158, 16, 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos + 9, this.topPos + 21, 0, (this.discStack.getItem() == EtchedItems.ETCHED_MUSIC_DISC.get() || (!this.discStack.isEmpty() && !this.labelStack.isEmpty()) ? 180 : 196), 158, 16, 256, 256);
 
         if (this.displayLabels) {
             DiscAppearanceComponent.LabelPattern[] patterns = DiscAppearanceComponent.LabelPattern.values();
@@ -165,7 +163,7 @@ public class EtchingScreen extends AbstractContainerScreen<EtchingMenu> implemen
                 int x = this.leftPos + 46 + (index * 14);
                 int y = this.topPos + 65;
                 int u = index == this.menu.getLabelIndex() ? 14 : mouseX >= x && mouseY >= y && mouseX < x + 14 && mouseY < y + 14 ? 28 : 0;
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, u, 212, 14, 14, 256, 256);
+                guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, u, 212, 14, 14, 256, 256);
                 this.renderLabel(guiGraphics, x, y, patterns[index]);
             }
         }
@@ -181,10 +179,10 @@ public class EtchingScreen extends AbstractContainerScreen<EtchingMenu> implemen
 
         Pair<Identifier, Identifier> textures = pattern.getTextures();
         int primaryTint = pattern.isColorable() ? 0xFF000000 | primaryLabelColor : -1;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, textures.getFirst(), x, y, 14, 14, 1, 1, 14, 14, 16, 16, primaryTint);
+        guiGraphics.blit(GuiPipeline.TEXTURED, textures.getFirst(), x, y, 14, 14, 1, 1, 14, 14, 16, 16, primaryTint);
         if (pattern.isComplex()) {
             int secondaryTint = pattern.isColorable() ? 0xFF000000 | secondaryLabelColor : -1;
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, textures.getSecond(), x, y, 14, 14, 1, 1, 14, 14, 16, 16, secondaryTint);
+            guiGraphics.blit(GuiPipeline.TEXTURED, textures.getSecond(), x, y, 14, 14, 1, 1, 14, 14, 16, 16, secondaryTint);
         }
     }
 
@@ -199,7 +197,7 @@ public class EtchingScreen extends AbstractContainerScreen<EtchingMenu> implemen
                 int y = this.topPos + 65;
 
                 if (mouseX >= x && mouseY >= y && mouseX < x + 14 && mouseY < y + 14 && this.menu.getLabelIndex() != index) {
-                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                     this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, index);
                     return true;
                 }

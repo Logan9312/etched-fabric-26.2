@@ -95,7 +95,7 @@ public class EtchingMenu extends AbstractContainerMenu implements UrlMenu {
 
         this.access = containerLevelAccess;
 
-        this.discSlot = this.addSlot(new Slot(this.input, 0, 44, 43) {
+        this.discSlot = this.addSlot(new Slot(this.input, 0, 44, 43, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.getItem() == EtchedItems.BLANK_MUSIC_DISC.get() || stack.getItem() == EtchedItems.ETCHED_MUSIC_DISC.get();
@@ -106,7 +106,7 @@ public class EtchingMenu extends AbstractContainerMenu implements UrlMenu {
                 return EMPTY_SLOT_MUSIC_DISC;
             }
         });
-        this.labelSlot = this.addSlot(new Slot(this.input, 1, 62, 43) {
+        this.labelSlot = this.addSlot(new Slot(this.input, 1, 62, 43, Slot.Section.SECOND_INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.getItem() instanceof MusicLabelItem;
@@ -118,7 +118,7 @@ public class EtchingMenu extends AbstractContainerMenu implements UrlMenu {
             }
         });
 
-        this.resultSlot = this.addSlot(new Slot(this.result, 0, 116, 43) {
+        this.resultSlot = this.addSlot(new Slot(this.result, 0, 116, 43, Slot.Section.RESULT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -145,11 +145,11 @@ public class EtchingMenu extends AbstractContainerMenu implements UrlMenu {
 
         for (int y = 0; y < 3; ++y) {
             for (int x = 0; x < 9; ++x) {
-                this.addSlot(new Slot(inventory, x + y * 9 + 9, 8 + x * 18, 98 + y * 18));
+                this.addSlot(new Slot(inventory, x + y * 9 + 9, 8 + x * 18, 98 + y * 18, Slot.Section.INVENTORY));
             }
         }
         for (int x = 0; x < 9; ++x) {
-            this.addSlot(new Slot(inventory, x, 8 + x * 18, 156));
+            this.addSlot(new Slot(inventory, x, 8 + x * 18, 156, Slot.Section.HOTBAR));
         }
 
         this.addDataSlot(this.labelIndex);

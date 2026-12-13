@@ -28,7 +28,7 @@ public class AlbumCoverMenu extends AbstractContainerMenu {
 
         for (int n = 0; n < 3; ++n) {
             for (int m = 0; m < 3; ++m) {
-                this.addSlot(new Slot(this.albumCoverInventory, m + n * 3, 62 + m * 18, 17 + n * 18) {
+                this.addSlot(new Slot(this.albumCoverInventory, m + n * 3, 62 + m * 18, 17 + n * 18, Slot.Section.CONTAINER) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         return AlbumCoverComponent.isValid(stack);
@@ -39,7 +39,7 @@ public class AlbumCoverMenu extends AbstractContainerMenu {
 
         for (int y = 0; y < 3; ++y) {
             for (int x = 0; x < 9; ++x) {
-                this.addSlot(new Slot(inventory, x + y * 9 + 9, 8 + x * 18, y * 18 + 84) {
+                this.addSlot(new Slot(inventory, x + y * 9 + 9, 8 + x * 18, y * 18 + 84, Slot.Section.INVENTORY) {
                     @Override
                     public boolean mayPickup(Player player) {
                         return this.getItem().getItem() != EtchedItems.ALBUM_COVER.get();
@@ -49,7 +49,7 @@ public class AlbumCoverMenu extends AbstractContainerMenu {
         }
 
         for (int i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(inventory, i, 8 + i * 18, 142) {
+            this.addSlot(new Slot(inventory, i, 8 + i * 18, 142, Slot.Section.HOTBAR) {
                 @Override
                 public boolean mayPickup(Player player) {
                     return this.getItem().getItem() != EtchedItems.ALBUM_COVER.get();

@@ -5,6 +5,7 @@ import gg.moonflower.etched.core.registry.EtchedComponents;
 import gg.moonflower.etched.core.registry.EtchedRecipes;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.DyeItem;
@@ -113,7 +114,7 @@ public class MusicLabelDyeRecipe extends CustomRecipe {
         }
 
         for (DyeColor dyeColor : dyes) {
-            int color = dyeColor.getTextureDiffuseColor();
+            int color = CommonColors.TEXTURE_TINT_COLORS.pick(dyeColor);
             int r = color >> 16 & 0xFF;
             int g = color >> 8 & 0xFF;
             int b = color & 0xFF;
