@@ -16,7 +16,7 @@ Status values:
 
 | Subsystem | Status | Evidence / remaining work |
 | --- | --- | --- |
-| Fabric 26.4 build and metadata | automated verified | Java 25, Gradle 9.8.0, Loom 1.19.7, Fabric Loader 0.20.1 and Fabric API 0.169.3+26.4. `clean build` runs `parityTest` and packages successfully. |
+| Fabric 26.4.1 build and metadata | automated verified | Java 25, Gradle 9.8.0, Loom 1.19.7, Fabric Loader 0.20.1 and Fabric API 0.170.0+26.4.1. `clean build` runs `parityTest` and packages successfully. |
 | Registries and initialization | automated verified | Registry IDs and counts match upstream: 3 blocks, 2 block entities, 10 items, 1 entity, 5 menus, 7 components, 3 recipe serializers, 1 sound, 1 POI and 1 profession. Server GameTests place all three blocks, verify both block entities, and spawn/tick the jukebox minecart. |
 | Runtime resources | automated verified | All JSON parses; all bard trade tags resolve to checked-in trade files; vanilla recipe ingredients use Minecraft 26.2 string/tag syntax. Upstream assets/data are otherwise byte-equivalent after accounting for required 26.2 item definitions and GUI-sprite relocation. A fresh in-world reload remains a manual release check. |
 | Data components and codecs | automated verified | Persistent and direct-buffer network round trips cover track data, music tracks, labels, every disc pattern and paused state. Registry-aware ItemStack components still require world/save fixtures. The paused codec retains upstream unit-form compatibility. |
@@ -61,6 +61,11 @@ Status values:
 - Added repeatable packet and resource regression checks to the normal Gradle `check`/`build` lifecycle.
 - Alpha.5 migrates all eight rejected vanilla recipes to Minecraft 26.2 ingredient syntax and prevents legacy ingredient objects from returning.
 - Alpha.5 forwards SoundCloud track authorization and continues past a dead progressive/HLS candidate.
+
+## Minecraft 26.4.1 (alpha.10)
+
+Built against Minecraft 26.4.1 and Fabric API 0.170.0+26.4.1. No source changes were needed, and
+registry IDs and save formats are unchanged from alpha.9.
 
 ## Minecraft 26.4 port (alpha.9)
 
