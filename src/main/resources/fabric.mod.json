@@ -3,7 +3,7 @@
   "id": "etched",
   "version": "${version}",
   "name": "Etched Fabric",
-  "description": "A private Fabric 26.4 port of Etched 5.1.0.",
+  "description": "A private Fabric 26.4.1 port of Etched 5.1.0.",
   "authors": ["Ocelot", "Jackson", "Farcr (Art)", "AstraZoey (Sound Design)"],
   "contributors": ["Logan9312 (Fabric port)"],
   "contact": {
